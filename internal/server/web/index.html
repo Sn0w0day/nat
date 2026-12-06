@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>内网穿透 · 管理后台</title>
+<link rel="stylesheet" href="/style.css?v=8">
+</head>
+<body>
+
+<div id="login-view" class="login-wrap hidden">
+  <form id="login-form" class="login-card">
+    <div class="logo">⇅</div>
+    <h1>内网穿透</h1>
+    <p class="sub">管理后台</p>
+    <label for="password">管理密码</label>
+    <input id="password" type="password" placeholder="请输入管理密码" autocomplete="current-password" required>
+    <button type="submit" id="login-btn" class="btn primary block">登 录</button>
+    <p id="login-error" class="form-error hidden"></p>
+  </form>
+</div>
+
+<div id="app-view" class="app hidden">
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <span class="logo-sm">⇅</span>
+      <div>
+        <div class="brand-title">内网穿透</div>
+        <div class="brand-sub">管理后台</div>
+      </div>
+    </div>
+    <nav class="nav">
+      <a href="#/dashboard" class="nav-item" data-page="dashboard">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        <span>仪表盘</span>
+      </a>
+      <a href="#/clients" class="nav-item" data-page="clients">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span>客户端</span>
+      </a>
+      <a href="#/rules" class="nav-item" data-page="rules">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3l4 4-4 4"/><path d="M20 7H4"/><path d="M8 21l-4-4 4-4"/><path d="M4 17h16"/></svg>
+        <span>端口映射</span>
+      </a>
+      <a href="#/settings" class="nav-item" data-page="settings">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span>设置</span>
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <div id="sidebar-meta" class="sidebar-meta"></div>
+      <button id="logout-btn" class="btn ghost block">退出登录</button>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <h1 id="page-title">仪表盘</h1>
+      <div class="topbar-right">
+        <span id="server-meta" class="muted"></span>
+        <button id="refresh-btn" class="btn ghost small">刷新</button>
+      </div>
+    </header>
+
+    <main class="content">
+      <!-- 仪表盘 -->
+      <section id="page-dashboard" class="page hidden">
+        <section id="stat-cards" class="stat-cards"></section>
+        <div class="grid-2">
+          <section class="panel">
+            <div class="panel-head"><h2>服务器信息</h2></div>
+            <dl id="server-info" class="kv"></dl>
+          </section>
+          <section class="panel">
+            <div class="panel-head"><h2>系统资源</h2></div>
+            <div id="resource-bars" class="resources"></div>
+          </section>
+        </div>
+        <section class="panel">
+          <div class="panel-head">
+            <h2>端口占用</h2>
+            <span class="hint">服务端本机全部 TCP 监听端口，创建规则时请避开已占用端口</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>端口</th><th>监听地址</th><th>进程</th><th>归属</th></tr></thead>
+              <tbody id="ports-body"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+
+      <!-- 客户端 -->
+      <section id="page-clients" class="page hidden">
+        <section class="panel">
+          <div class="panel-head">
+            <h2>客户端</h2>
+            <button id="add-client-btn" class="btn primary">新增客户端</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>名称</th><th>ID</th><th>状态</th><th>Token</th><th>版本</th><th>远端地址</th><th>活动流</th><th>最后在线</th><th class="actions-col">操作</th>
+                </tr>
+              </thead>
+              <tbody id="clients-body"></tbody>
+            </table>
+          </div>
+          <p class="hint footnote">客户端接入配置：server_addr 填服务端控制端口，client_id / token 与本页一致；修改 Token 后需同步更新客户端配置。</p>
+        </section>
+      </section>
+
+      <!-- 端口映射 -->
+      <section id="page-rules" class="page hidden">
+        <section class="panel">
+          <div class="panel-head">
+            <h2>端口映射规则</h2>
+            <button id="add-rule-btn" class="btn primary">新建规则</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>名称</th><th>客户端</th><th>出口端口</th><th>目标地址</th><th>域名</th><th>状态</th>
+                  <th>连接（活动/累计）</th><th>流量（入/出）</th><th class="actions-col">操作</th>
+                </tr>
+              </thead>
+              <tbody id="rules-body"></tbody>
+            </table>
+          </div>
+          <p class="hint footnote">流量统计：入 = 访问者 → 目标，出 = 目标 → 访问者；统计为内存数据，重启服务端后清零。绑定域名后，出口端口仅在本机监听，通过 https://域名 访问（域名需已解析到本机，证书由 certbot 自动签发）。设置访问密钥后，请求需携带 <code>Authorization: Bearer 密钥</code> 或 <code>?token=密钥</code>，否则返回 401。</p>
+        </section>
+      </section>
+
+      <!-- 设置 -->
+      <section id="page-settings" class="page hidden">
+        <section class="panel narrow">
+          <div class="panel-head"><h2>修改管理密码</h2></div>
+          <form id="password-form" class="stack-form">
+            <label>当前密码
+              <input id="password-current" type="password" autocomplete="current-password" required>
+            </label>
+            <label>新密码
+              <input id="password-new" type="password" autocomplete="new-password" placeholder="至少 8 个字符" required>
+            </label>
+            <label>确认新密码
+              <input id="password-confirm" type="password" autocomplete="new-password" required>
+            </label>
+            <p id="password-error" class="form-error hidden"></p>
+            <div class="form-actions">
+              <button type="submit" id="password-save" class="btn primary">保存新密码</button>
+            </div>
+            <p class="hint">密码修改后写入服务端 data.json，优先于配置文件中的密码，重启后仍然生效。</p>
+          </form>
+        </section>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- 客户端弹窗 -->
+<div id="client-modal-backdrop" class="modal-backdrop hidden">
+  <form id="client-form" class="modal">
+    <h3 id="client-modal-title">新增客户端</h3>
+    <label>客户端 ID
+      <input id="client-id" type="text" maxlength="64" placeholder="留空自动生成，也可自定义（字母、数字、_ 或 -）">
+    </label>
+    <label>显示名称
+      <input id="client-name" type="text" maxlength="64" placeholder="例如：家里 NAS" required>
+    </label>
+    <label>Token
+      <div class="input-row">
+        <input id="client-token" type="text" placeholder="留空自动生成（至少 16 个字符）">
+        <button type="button" id="client-token-gen" class="btn ghost">随机生成</button>
+      </div>
+    </label>
+    <p id="client-modal-error" class="form-error hidden"></p>
+    <div class="modal-actions">
+      <button type="button" id="client-modal-cancel" class="btn ghost">取消</button>
+      <button type="submit" id="client-modal-save" class="btn primary">保存</button>
+    </div>
+  </form>
+</div>
+
+<!-- 规则弹窗 -->
+<div id="modal-backdrop" class="modal-backdrop hidden">
+  <form id="rule-form" class="modal">
+    <h3 id="modal-title">新建规则</h3>
+    <label>规则名称
+      <input id="rule-name" type="text" maxlength="64" placeholder="例如：家里 NAS 网页" required>
+    </label>
+    <label>客户端
+      <select id="rule-client"></select>
+    </label>
+    <label>出口端口（服务端监听）
+      <input id="rule-port" type="number" min="1" max="65535" placeholder="例如：8080" required>
+    </label>
+    <label>目标地址（客户端内）
+      <input id="rule-target" type="text" placeholder="例如：127.0.0.1:81" required>
+    </label>
+    <label>绑定域名（可选）
+      <input id="rule-domain" type="text" placeholder="例如 app.example.com，绑定后自动签发 HTTPS 证书">
+    </label>
+    <label>访问密钥（可选）
+      <div class="input-row">
+        <input id="rule-access-token" type="text" placeholder="留空则任何人可访问（至少 16 个字符）">
+        <button type="button" id="rule-access-token-gen" class="btn ghost">随机生成</button>
+      </div>
+    </label>
+    <label class="check"><input id="rule-enabled" type="checkbox" checked> 启用该规则</label>
+    <p id="modal-error" class="form-error hidden"></p>
+    <div class="modal-actions">
+      <button type="button" id="modal-cancel" class="btn ghost">取消</button>
+      <button type="submit" id="modal-save" class="btn primary">保存</button>
+    </div>
+  </form>
+</div>
+
+<!-- 接入指引弹窗 -->
+<div id="guide-modal-backdrop" class="modal-backdrop hidden">
+  <div class="modal wide">
+    <h3>客户端接入指引</h3>
+    <p class="hint guide-sub">客户端 ID：<span id="guide-client" class="mono"></span></p>
+    <div class="guide-block">
+      <div class="guide-head">
+        <h4>1. 下载客户端</h4>
+        <div class="guide-tools">
+          <select id="guide-platform">
+            <option value="linux-amd64">Linux x86_64</option>
+            <option value="linux-arm64">Linux arm64</option>
+            <option value="darwin-arm64">macOS Apple 芯片</option>
+            <option value="darwin-amd64">macOS Intel</option>
+          </select>
+          <button type="button" class="btn small ghost" data-copy="guide-download">复制</button>
+        </div>
+      </div>
+      <pre id="guide-download" class="code-block"></pre>
+    </div>
+    <div class="guide-block">
+      <div class="guide-head">
+        <h4>2. 创建 client.yaml</h4>
+        <button type="button" class="btn small ghost" data-copy="guide-config">复制</button>
+      </div>
+      <pre id="guide-config" class="code-block"></pre>
+    </div>
+    <div class="guide-block">
+      <div class="guide-head">
+        <h4>3. 启动客户端</h4>
+        <button type="button" class="btn small ghost" data-copy="guide-run">复制</button>
+      </div>
+      <pre id="guide-run" class="code-block"></pre>
+    </div>
+    <p class="hint">客户端会在断线后自动重连；在「端口映射」中创建规则后，即可通过服务端出口端口访问内网服务。</p>
+    <div class="modal-actions">
+      <button type="button" id="guide-close" class="btn primary">完成</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script src="/app.js?v=8"></script>
+</body>
+</html>

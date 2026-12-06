@@ -1,0 +1,5 @@
+dist/
+data.json
+*.tmp
+examples/tls/*.key
+examples/tls/*.crt

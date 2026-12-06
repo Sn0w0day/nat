@@ -1,0 +1,54 @@
+server:
+  control_addr: "0.0.0.0:7000"      # 客户端接入端口（macOS 本地测试请改用 17000，7000 被 AirPlay 占用）
+  admin_addr: "127.0.0.1:7500"       # 管理后台监听地址，对外暴露时建议加反向代理 + TLS
+  public_bind_addr: "0.0.0.0"        # 规则出口端口的监听网卡
+  client_endpoint: ""                # 客户端接入地址（后台「接入指引」中展示），例如 "203.0.113.5:7000"
+  data_file: "./data.json"           # 规则持久化文件
+  log_level: "info"                  # debug|info|warn|error
+  shutdown_timeout: 10s
+  drain_timeout: 0s                  # >0 时停用/删除规则会等待活动连接结束
+
+tls:
+  enabled: false                     # 开启后需提供 cert_file / key_file（make certs 可生成自签证书）
+  cert_file: ""
+  key_file: ""
+
+auth:
+  admin_password: "change-me"         # 与 admin_password_bcrypt 二选一；-hash-password 可生成 bcrypt
+  admin_password_bcrypt: ""
+  session_ttl: 24h
+  session_secret: ""                  # 留空则每次启动随机生成（重启后需重新登录）
+  cookie_secure: false                # 经 HTTPS 反向代理访问后台时建议开启
+  trust_proxy: false                  # 经反向代理时置 true，从 X-Forwarded-For 取真实 IP 用于限速
+  login_rate_limit: 5                 # 每分钟每 IP 登录尝试次数，0 关闭限速
+
+clients:
+  - id: "home-nas"
+    name: "家里 NAS"
+    token: "replace-with-a-long-random-token"   # 至少 16 字节，与客户端一致
+  - id: "office-pc"
+    name: "办公室电脑"
+    token: "another-long-random-token-here"
+
+mux:
+  accept_backlog: 256
+  keepalive_interval: 30s
+  connection_write_timeout: 10s
+  max_stream_window: 524288      # 512KB；调至 1048576 可提升单流吞吐（window/RTT）
+  stream_open_timeout: 15s
+  stream_close_timeout: 5m
+
+nginx:
+  enabled: false                     # 启用后可为规则绑定域名并自动签发 Let's Encrypt 证书（需本机安装 nginx + certbot）
+  sites_dir: "/etc/nginx/sites-available"
+  enabled_dir: "/etc/nginx/sites-enabled"
+  webroot: "/var/www/html"           # certbot webroot，用于 HTTP-01 校验
+  certs_dir: "/etc/letsencrypt/live"
+  certbot_bin: "certbot"
+  certbot_email: ""                  # 留空使用 --register-unsafely-without-email
+  reload_cmd: "systemctl reload nginx"
+
+limits:
+  handshake_timeout: 10s
+  auth_rate_limit: 10                 # 每分钟每 IP 认证失败次数上限（控制端口防暴力），0 关闭
+  max_rules: 200

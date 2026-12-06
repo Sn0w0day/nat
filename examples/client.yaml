@@ -1,0 +1,38 @@
+server_addr: "127.0.0.1:7000"   # 服务端控制端口（macOS 本地测试请改用 127.0.0.1:17000）
+client_id: "home-nas"            # 与服务端 clients 中的 id 一致
+token: "replace-with-a-long-random-token"
+log_level: "info"
+
+tls:
+  enabled: false                 # 服务端开启 TLS 时同步开启
+  insecure_skip_verify: false    # 自签证书且未配置 ca_file 时可临时开启
+  ca_file: ""                    # 指定 CA 证书路径，例如 examples/tls/server.crt
+  server_name: ""                # 证书使用 DNS SAN 且按 IP 连接时填写，例如 localhost
+
+reconnect:
+  min_interval: 1s
+  max_interval: 30s
+  jitter: 0.2
+  stable_after: 30s              # 连接保持超过该时长后重置退避
+
+dial:
+  timeout: 5s
+  keepalive: 30s
+
+mux:
+  accept_backlog: 256
+  keepalive_interval: 30s
+  connection_write_timeout: 10s
+  max_stream_window: 524288
+  stream_open_timeout: 15s
+  stream_close_timeout: 5m
+
+limits:
+  handshake_timeout: 10s
+  max_streams: 512               # 0 表示不限制
+
+# 可选：非空时客户端只允许拨号这些精确目标，作为服务端被攻破时的纵深防御
+allowed_targets: []
+# allowed_targets:
+#   - "127.0.0.1:81"
+#   - "192.168.1.10:3306"
